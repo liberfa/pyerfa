@@ -11,6 +11,7 @@ type Array1D[ST: np.generic] = np.ndarray[tuple[int], np.dtype[ST]]
 type Array2D[ST: np.generic] = np.ndarray[tuple[int, int], np.dtype[ST]]
 type Array3D[ST: np.generic] = np.ndarray[tuple[int, int, int], np.dtype[ST]]
 
+type RecArray0D[ST: np.generic] = np.recarray[tuple[()], np.dtype[ST]]
 
 # A re-implementation of the private `numpy._typing._DTypeLike` from numpy 2.5.4
 @runtime_checkable

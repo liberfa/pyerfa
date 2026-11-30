@@ -8,7 +8,7 @@ import pytest
 from numpy.typing import DTypeLike
 
 from erfa import ufunc
-from erfa._typing import Array0D, Array1D, Array2D
+from erfa._typing import Array0D, Array1D, Array2D, RecArray0D
 
 type DTypes = (
     Literal[
@@ -30,10 +30,17 @@ DTYPES: Final[Mapping[DTypes | RecordTypes, DTypeLike]] = {
 }
 
 
-def _assert_array_type(arr: np.ndarray, ndim: int, dtype: DTypeLike) -> None:
+def _assert_array_type(
+    arr: np.ndarray,
+    ndim: int,
+    dtype: DTypeLike,
+    array_type: type[np.ndarray] = np.ndarray,
+) -> None:
     __tracebackhide__ = True
-    if type(arr) is not np.ndarray:
-        pytest.fail(f"received an instance of {type(arr)}, expected an np.ndarray")
+    if type(arr) is not array_type:
+        pytest.fail(
+            f"received an instance of {type(arr)}, expected an {array_type} instance"
+        )
     if arr.ndim != ndim:
         pytest.fail(f"{arr.ndim = }, expected {ndim}")
     if arr.dtype != dtype:
@@ -146,6 +153,11 @@ def assert_2d_array(
 ) -> None:
     __tracebackhide__ = True
     _assert_array_type(arr, 2, DTYPES[dtype])
+
+
+def assert_0d_recarray(arr: RecArray0D["ufunc.PVRecord"], dtype: RecordTypes) -> None:
+    __tracebackhide__ = True
+    _assert_array_type(arr, 0, DTYPES[dtype], np.recarray)
 
 
 @overload
