@@ -10,6 +10,7 @@ from erfa._typing import Array0D
 
 from .utils import (
     assert_0d_array,
+    assert_0d_recarray,
     assert_1d_array,
     assert_2d_array,
     assert_literal,
@@ -107,6 +108,15 @@ def test_dt_pv_array() -> None:
     assert_type(pv, Union["ufunc.PVDType", NDArray["ufunc.PVDType"]])
     assert isinstance(pv, np.ndarray)
     assert pv.dtype == ufunc.dt_pv
+
+
+def test_dt_pv_recarray() -> None:
+    pv_recarray = np.empty((), dtype=ufunc.dt_pv).view(np.recarray)
+    assert_0d_recarray(pv_recarray, "ufunc.PVRecord")
+    assert_1d_array(pv_recarray.p, np.float64)
+    assert_1d_array(pv_recarray.v, np.float64)
+    assert_1d_array(pv_recarray["p"], np.float64)
+    assert_1d_array(pv_recarray["v"], np.float64)
 
 
 def test_dt_pvdpv_scalar() -> None:
