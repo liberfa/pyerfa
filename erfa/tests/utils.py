@@ -8,7 +8,7 @@ import pytest
 from numpy.typing import DTypeLike
 
 from erfa import ufunc
-from erfa._typing import Array0D, Array1D, Array2D, RecArray0D
+from erfa._typing import Array0D, Array1D, Array2D, RecArray0D, RecArray1D, RecArray2D
 
 type DTypes = (
     Literal[
@@ -158,6 +158,16 @@ def assert_2d_array(
 def assert_0d_recarray(arr: RecArray0D["ufunc.PVRecord"], dtype: RecordTypes) -> None:
     __tracebackhide__ = True
     _assert_array_type(arr, 0, DTYPES[dtype], np.recarray)
+
+
+def assert_1d_recarray(arr: RecArray1D["ufunc.PVRecord"], dtype: RecordTypes) -> None:
+    __tracebackhide__ = True
+    _assert_array_type(arr, 1, DTYPES[dtype], np.recarray)
+
+
+def assert_2d_recarray(arr: RecArray2D["ufunc.PVRecord"], dtype: RecordTypes) -> None:
+    __tracebackhide__ = True
+    _assert_array_type(arr, 2, DTYPES[dtype], np.recarray)
 
 
 @overload

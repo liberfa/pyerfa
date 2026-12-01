@@ -9,7 +9,9 @@ from .utils import (
     assert_0d_array,
     assert_0d_array_is_scalar_at_runtime,
     assert_1d_array,
+    assert_1d_recarray,
     assert_2d_array,
+    assert_2d_recarray,
     assert_scalar,
 )
 
@@ -24,6 +26,10 @@ def test_ufunc_nin1_nout1_0d_array() -> None:
 
 def test_ufunc_nin1_nout1_array_like() -> None:
     assert_1d_array(ufunc.falp03([0.8]), np.float64)
+
+
+def test_ufunc_nin1_nout1_recarray() -> None:
+    assert_1d_recarray(ufunc.cpv(ufunc.zpv()[None].view(np.recarray)), "ufunc.PVRecord")
 
 
 def test_ufunc_nin1_nout1_array() -> None:
@@ -49,6 +55,15 @@ def test_ufunc_nin1_nout1_array_out_ellipsis() -> None:
         "numpy", minversion="2.3", reason="out=Ellipsis was implemented in numpy 2.3"
     )
     assert_0d_array(ufunc.cpv(ufunc.zpv(out=...), out=...), "ufunc.PVDType")
+
+
+def test_ufunc_nin1_nout1_recarray_out_ellipsis() -> None:
+    pytest.importorskip(
+        "numpy", minversion="2.3", reason="out=Ellipsis was implemented in numpy 2.3"
+    )
+    assert_2d_recarray(
+        ufunc.cpv(ufunc.zpv()[None, None].view(np.recarray), out=...), "ufunc.PVRecord"
+    )
 
 
 def test_ufunc_nin1_nout1_positional_out_array() -> None:
