@@ -708,8 +708,8 @@ class TestFunction:
             if name not in (self.func.name, "and", "viv", "vvd")
         }
         source = re.sub(r"\s\s+", " ", search[2])
-        self.definitions: Final = []
-        self.lines: Final = []
+        self.definitions: Final[list[Sequence[str]]] = []
+        self.lines: Final[list[str]] = []
         for line in re.findall(r" (.*?);", source):
             if line.startswith(("double", "int", "char", "eraASTROM", "eraLDBODY")):
                 self.definitions.append(line.split(" ", 1))
