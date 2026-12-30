@@ -29,8 +29,6 @@ from ._typing import Array0D, Array1D, Array2D, Array3D, _DTypeLike
 erfa_version: Final[str]
 sofa_version: Final[str]
 
-dt_eraASTROM: Final[np.dtypes.VoidDType]
-dt_eraLDBODY: Final[np.dtypes.VoidDType]
 dt_type: Final[np.dtypes.VoidDType]
 
 
@@ -60,6 +58,34 @@ class CustomVoidDType[T: np.generic | np.ndarray](np.void):  # type: ignore[misc
 
 type DMSFDType = CustomVoidDType[np.intc]
 dt_dmsf: Final[DMSFDType]
+
+class EraASTROMDType(CustomVoidDType[np.generic | np.ndarray]):  # type: ignore[misc]
+    @overload  # type: ignore[override]
+    def view(self, type: type[np.recarray] = ...) -> np.record: ...
+    @overload
+    def view(self, type: type[np.ndarray] = ...) -> Self: ...
+    @overload
+    def view[ScalarT: np.generic](
+        self, /, dtype: _DTypeLike[ScalarT], type: type[np.ndarray] = ...
+    ) -> ScalarT: ...
+    @overload
+    def view(self, /, dtype: DTypeLike, type: type[np.ndarray] = ...) -> Incomplete: ...
+
+dt_eraASTROM: Final[EraASTROMDType]
+
+class EraLDBODYDType(CustomVoidDType[np.generic | np.ndarray]):  # type: ignore[misc]
+    @overload  # type: ignore[override]
+    def view(self, type: type[np.recarray] = ...) -> np.record: ...
+    @overload
+    def view(self, type: type[np.ndarray] = ...) -> Self: ...
+    @overload
+    def view[ScalarT: np.generic](
+        self, /, dtype: _DTypeLike[ScalarT], type: type[np.ndarray] = ...
+    ) -> ScalarT: ...
+    @overload
+    def view(self, /, dtype: DTypeLike, type: type[np.ndarray] = ...) -> Incomplete: ...
+
+dt_eraLDBODY: Final[EraLDBODYDType]
 
 type HMSFDType = CustomVoidDType[np.intc]
 dt_hmsf: Final[HMSFDType]
