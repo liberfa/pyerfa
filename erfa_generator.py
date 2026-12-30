@@ -115,6 +115,8 @@ class Variable:
                 return "DMSFDType"
             case "dt_double":
                 return "np.float64"
+            case "dt_eraASTROM":
+                return "EraASTROMDType"
             case "dt_hmsf":
                 return "HMSFDType"
             case "dt_pv":
@@ -747,11 +749,24 @@ class TestFunction:
                 v = Argument(f"{ctype} {var}")
                 shape = v.shape if v.signature_shape != "()" else "()"
                 dtype = "float" if v.dtype == "dt_double" else "erfa_ufunc." + v.dtype
-                defines.append(f"{name} = np.empty({shape}, {dtype})")
                 if ctype in  ("eraASTROM", "eraLDBODY"):
-                    # Special case, since this should be recarray for access similar
+                    # Special case, since this should be record for access similar
                     # to C struct.
-                    defines[-1] += ".view(np.recarray)"
+                    if v.ndim == 0:
+                        defines.append(
+                            f"{name} = np.void(None, {dtype}).view(np.recarray)"
+                        )
+                    elif v.ndim == 1:
+                        defines.append(
+                            f"{name} = [np.void(None, {dtype}).view(np.recarray) "
+                            f"for _ in range({v.shape[0]})]"
+                        )
+                    else:
+                        raise RuntimeError(
+                            f"unexpected array shape in {self.func.name} test"
+                        )
+                else:
+                    defines.append(f"{name} = np.empty({shape}, {dtype})")
         return defines
 
     def to_python(self) -> list[str]:
