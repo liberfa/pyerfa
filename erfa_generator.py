@@ -588,7 +588,7 @@ class UFunc(Function):
     def ufunc_signature(self) -> str:
         ufunc_type = f"Ufunc_Nin{self.nin}_Nout{self.nout}"
         params = [f"Literal[{int(not self.user_dtype)}]"]
-        if self.nin <= 2 and self.nout == 1:
+        if self.nout == 1:
             params.extend(arg.py_scalar_param_type for arg in self.py_args)
         params.extend([
                 *["ArrayLike" for arg in self.py_args],
@@ -875,6 +875,24 @@ def _render_template(template: Path, /, **kwargs: str) -> None:
     template.with_suffix("").write_text(_read_template(template).substitute(kwargs))
 
 
+def _create_array_return_overloads(nin: int) -> str:
+    overload_signature = (
+        "def __call__(self, {}, /, out: None = None) -> NDArray[R]: ..."
+    )
+    lines = []
+    for i in range(1, nin + 1):
+        lines.append("@overload")
+        lines.append(
+            overload_signature.format(
+                ", ".join(
+                    f"x{j}: ArrayP{j}" if i == j else f"x{j}: ScalarP{j} | ArrayP{j}"
+                    for j in range(1, nin + 1)
+                )
+            )
+        )
+    return _indent(lines)
+
+
 def main(srcdir: Path, templateloc: Path) -> None:
     funcs = [
         Function.from_c_code(name, srcdir, templateloc)
@@ -964,7 +982,13 @@ def main(srcdir: Path, templateloc: Path) -> None:
                 nout=nout,
                 nargs=nin + nout,
                 param_types=", ".join(f"P{i}: ArrayLike" for i in in_range),
+                scalar_param_types=", ".join(f"ScalarP{i}" for i in in_range),
+                array_param_types=", ".join(f"ArrayP{i}: ArrayLike" for i in in_range),
                 params=", ".join(f"x{i}: P{i}" for i in in_range),
+                scalar_params=", ".join(f"x{i}: ScalarP{i}" for i in in_range),
+                scalar_or_array_params=", ".join(
+                    f"x{i}: ScalarP{i} | ArrayP{i}" for i in in_range
+                ),
                 return_types=", ".join(f"R{i}: np.generic" for i in out_range),
                 return_arrs=", ".join(
                     f"RT{i}: np.generic | np.ndarray" for i in out_range
@@ -976,6 +1000,7 @@ def main(srcdir: Path, templateloc: Path) -> None:
                     f"out{i}: NDArray[R{i}] | None = None" for i in out_range
                 ),
                 out_tuple=", ".join(f"NDArray[R{i}] | None" for i in out_range),
+                array_return_overloads=_create_array_return_overloads(nin),
             )
         )
     _render_template(

@@ -5,20 +5,25 @@ from typing import Final, Literal, LiteralString, Union, overload
 
 import numpy as np
 import pytest
-from numpy.typing import DTypeLike
+from numpy.typing import DTypeLike, NDArray
 
 from erfa import ufunc
 from erfa._typing import Array0D, Array1D, Array2D
 
 type DTypes = (
     Literal[
-        "ufunc.LeapSecondDType", "ufunc.PVDType", "ufunc.PVDPVDType", "ufunc.SignDType"
+        "ufunc.EraASTROMDType",
+        "ufunc.LeapSecondDType",
+        "ufunc.PVDType",
+        "ufunc.PVDPVDType",
+        "ufunc.SignDType",
     ]
     | type[np.bytes_ | np.float64 | np.intc]
 )
 type RecordTypes = Literal["ufunc.PVRecord"]
 
 DTYPES: Final[Mapping[DTypes | RecordTypes, DTypeLike]] = {
+    "ufunc.EraASTROMDType": ufunc.dt_eraASTROM,
     "ufunc.LeapSecondDType": ufunc.dt_eraLEAPSECOND,
     "ufunc.PVDType": ufunc.dt_pv,
     "ufunc.PVRecord": ufunc.dt_pv,
@@ -30,11 +35,11 @@ DTYPES: Final[Mapping[DTypes | RecordTypes, DTypeLike]] = {
 }
 
 
-def _assert_array_type(arr: np.ndarray, ndim: int, dtype: DTypeLike) -> None:
+def _assert_array_type(arr: np.ndarray, ndim: int | None, dtype: DTypeLike) -> None:
     __tracebackhide__ = True
     if type(arr) is not np.ndarray:
         pytest.fail(f"received an instance of {type(arr)}, expected an np.ndarray")
-    if arr.ndim != ndim:
+    if ndim is not None and arr.ndim != ndim:
         pytest.fail(f"{arr.ndim = }, expected {ndim}")
     if arr.dtype != dtype:
         pytest.fail(f"{arr.dtype = }, expected {dtype}")
@@ -146,6 +151,26 @@ def assert_2d_array(
 ) -> None:
     __tracebackhide__ = True
     _assert_array_type(arr, 2, DTYPES[dtype])
+
+
+@overload
+def assert_nd_array(arr: Array2D[np.float64], dtype: type[np.float64]) -> None: ...
+@overload
+def assert_nd_array(
+    arr: NDArray["ufunc.EraASTROMDType"], dtype: Literal["ufunc.EraASTROMDType"]
+) -> None: ...
+@overload
+def assert_nd_array(
+    arr: NDArray["ufunc.PVDType"], dtype: Literal["ufunc.PVDType"]
+) -> None: ...
+def assert_nd_array(
+    arr: NDArray["ufunc.EraASTROMDType"]
+    | NDArray["ufunc.PVDType"]
+    | NDArray[np.float64],
+    dtype: DTypes,
+) -> None:
+    __tracebackhide__ = True
+    _assert_array_type(arr, None, DTYPES[dtype])
 
 
 @overload
